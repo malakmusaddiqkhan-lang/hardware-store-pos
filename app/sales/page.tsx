@@ -145,9 +145,52 @@ export default function SalesHistoryPage() {
 
   return (
     <AppLayout userRole="OWNER">
+      <style jsx global>{`
+        @media print {
+          @page {
+            margin: 8mm;
+          }
+          body {
+            background: #ffffff !important;
+            color: #000000 !important;
+            overflow: visible !important;
+            height: auto !important;
+          }
+          .no-print {
+            display: none !important;
+          }
+          .print-modal-backdrop {
+            position: static !important;
+            inset: auto !important;
+            background: transparent !important;
+            backdrop-filter: none !important;
+            padding: 0 !important;
+            display: block !important;
+            overflow: visible !important;
+            height: auto !important;
+          }
+          .print-receipt-card {
+            max-width: 100% !important;
+            width: 100% !important;
+            max-height: none !important;
+            height: auto !important;
+            overflow: visible !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
+          .print-items-list {
+            max-height: none !important;
+            height: auto !important;
+            overflow: visible !important;
+          }
+        }
+      `}</style>
+
       <div>
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+        <div className="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Sales History & Invoices</h1>
             <p className="text-sm text-slate-500">View past transactions, reprint receipts, and process product returns.</p>
@@ -155,7 +198,7 @@ export default function SalesHistoryPage() {
         </div>
 
         {/* Search Bar */}
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 flex items-center space-x-3">
+        <div className="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 flex items-center space-x-3">
           <Search size={20} className="text-slate-400 shrink-0" />
           <input
             type="text"
@@ -167,7 +210,7 @@ export default function SalesHistoryPage() {
         </div>
 
         {/* Sales Table */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="no-print bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
@@ -237,8 +280,8 @@ export default function SalesHistoryPage() {
 
         {/* Receipt Details, Reprint, Return & Delete Modal */}
         {selectedSale && (
-          <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl text-slate-900 max-h-[90vh] overflow-y-auto">
+          <div className="print-modal-backdrop fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="print-receipt-card bg-white rounded-2xl max-w-md w-full p-6 shadow-xl text-slate-900 max-h-[90vh] overflow-y-auto">
               <div className="text-center pb-4 border-b border-dashed border-slate-300 space-y-1">
                 <h2 className="text-lg font-extrabold uppercase tracking-wide">M Rasool Khan</h2>
                 <p className="text-xs text-slate-500">Matta Road Ningolai Swat</p>
@@ -251,7 +294,7 @@ export default function SalesHistoryPage() {
               </div>
 
               {/* Sold Items List with Return Button */}
-              <div className="py-3 space-y-2 max-h-56 overflow-y-auto text-xs divide-y divide-slate-100">
+              <div className="print-items-list py-3 space-y-2 max-h-56 overflow-y-auto text-xs divide-y divide-slate-100">
                 {selectedSale.items.length === 0 ? (
                   <p className="text-center py-4 text-amber-600 font-semibold">All items in this invoice have been returned.</p>
                 ) : (
@@ -268,7 +311,7 @@ export default function SalesHistoryPage() {
                         <button
                           type="button"
                           onClick={() => openReturnForm(item)}
-                          className="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded text-[11px] font-semibold inline-flex items-center space-x-1 transition-colors"
+                          className="no-print px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded text-[11px] font-semibold inline-flex items-center space-x-1 transition-colors"
                           title="Return this item"
                         >
                           <RotateCcw size={11} />
@@ -284,7 +327,7 @@ export default function SalesHistoryPage() {
               {returningItem && (
                 <form
                   onSubmit={handleReturnSubmit}
-                  className="my-3 p-3.5 bg-amber-50 border border-amber-200 rounded-xl space-y-3 text-xs"
+                  className="no-print my-3 p-3.5 bg-amber-50 border border-amber-200 rounded-xl space-y-3 text-xs"
                 >
                   <div className="flex justify-between items-center">
                     <span className="font-bold text-amber-900">
@@ -370,7 +413,7 @@ export default function SalesHistoryPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-4 flex flex-col space-y-2">
+              <div className="no-print pt-4 flex flex-col space-y-2">
                 <div className="flex space-x-2">
                   <button
                     onClick={() => window.print()}
