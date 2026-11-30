@@ -1,9 +1,6 @@
 // app/page.tsx
 "use client";
 
-// app/page.tsx
-"use client";
-
 import React, { useState, useEffect } from "react";
 import AppLayout from "@/components/layout/AppLayout";
 import {
@@ -51,6 +48,9 @@ interface Expense {
   amount: number;
   createdAt?: string;
 }
+
+// Fresh start date for Daily / Weekly / Monthly profit calculations (Dec 1, 2026)
+const PROFIT_START_DATE = new Date(2026, 11, 1, 0, 0, 0, 0);
 
 export default function DashboardPage() {
   const [sales, setSales] = useState<Sale[]>([]);
@@ -111,46 +111,56 @@ export default function DashboardPage() {
     ? new Date(currentDate.getFullYear(), currentDate.getMonth(), 1)
     : null;
 
-  // Daily Profit (Today)
-  const dailyGrossProfit = startOfToday
-    ? sales
-        .filter((s) => new Date(s.createdAt) >= startOfToday)
-        .reduce((sum, s) => sum + getSaleGrossProfit(s), 0)
-    : 0;
-  const dailyExpenses = startOfToday
-    ? expenses
-        .filter((e) => e.createdAt && new Date(e.createdAt) >= startOfToday)
-        .reduce((sum, e) => sum + (e.amount || 0), 0)
-    : 0;
+  // Effective boundaries starting from PROFIT_START_DATE (Dec 1, 2026)
+  const effectiveDailyStart =
+    startOfToday && startOfToday > PROFIT_START_DATE ? startOfToday : PROFIT_START_DATE;
+  const effectiveWeeklyStart =
+    sevenDaysAgo && sevenDaysAgo > PROFIT_START_DATE ? sevenDaysAgo : PROFIT_START_DATE;
+  const effectiveMonthlyStart =
+    startOfMonth && startOfMonth > PROFIT_START_DATE ? startOfMonth : PROFIT_START_DATE;
+
+  const isBeforeProfitStart = !currentDate || currentDate < PROFIT_START_DATE;
+
+  // Daily Profit (Today, from Dec 1, 2026 onward)
+  const dailyGrossProfit = isBeforeProfitStart
+    ? 0
+    : sales
+        .filter((s) => new Date(s.createdAt) >= effectiveDailyStart)
+        .reduce((sum, s) => sum + getSaleGrossProfit(s), 0);
+  const dailyExpenses = isBeforeProfitStart
+    ? 0
+    : expenses
+        .filter((e) => e.createdAt && new Date(e.createdAt) >= effectiveDailyStart)
+        .reduce((sum, e) => sum + (e.amount || 0), 0);
   const dailyProfit = dailyGrossProfit - dailyExpenses;
 
-  // Weekly Profit (Last 7 Days)
-  const weeklyGrossProfit = sevenDaysAgo
-    ? sales
-        .filter((s) => new Date(s.createdAt) >= sevenDaysAgo)
-        .reduce((sum, s) => sum + getSaleGrossProfit(s), 0)
-    : 0;
-  const weeklyExpenses = sevenDaysAgo
-    ? expenses
-        .filter((e) => e.createdAt && new Date(e.createdAt) >= sevenDaysAgo)
-        .reduce((sum, e) => sum + (e.amount || 0), 0)
-    : 0;
+  // Weekly Profit (Last 7 Days, from Dec 1, 2026 onward)
+  const weeklyGrossProfit = isBeforeProfitStart
+    ? 0
+    : sales
+        .filter((s) => new Date(s.createdAt) >= effectiveWeeklyStart)
+        .reduce((sum, s) => sum + getSaleGrossProfit(s), 0);
+  const weeklyExpenses = isBeforeProfitStart
+    ? 0
+    : expenses
+        .filter((e) => e.createdAt && new Date(e.createdAt) >= effectiveWeeklyStart)
+        .reduce((sum, e) => sum + (e.amount || 0), 0);
   const weeklyProfit = weeklyGrossProfit - weeklyExpenses;
 
-  // Monthly Profit (Current Calendar Month)
-  const monthlyGrossProfit = startOfMonth
-    ? sales
-        .filter((s) => new Date(s.createdAt) >= startOfMonth)
-        .reduce((sum, s) => sum + getSaleGrossProfit(s), 0)
-    : 0;
-  const monthlyExpenses = startOfMonth
-    ? expenses
-        .filter((e) => e.createdAt && new Date(e.createdAt) >= startOfMonth)
-        .reduce((sum, e) => sum + (e.amount || 0), 0)
-    : 0;
+  // Monthly Profit (Current Calendar Month, from Dec 1, 2026 onward)
+  const monthlyGrossProfit = isBeforeProfitStart
+    ? 0
+    : sales
+        .filter((s) => new Date(s.createdAt) >= effectiveMonthlyStart)
+        .reduce((sum, s) => sum + getSaleGrossProfit(s), 0);
+  const monthlyExpenses = isBeforeProfitStart
+    ? 0
+    : expenses
+        .filter((e) => e.createdAt && new Date(e.createdAt) >= effectiveMonthlyStart)
+        .reduce((sum, e) => sum + (e.amount || 0), 0);
   const monthlyProfit = monthlyGrossProfit - monthlyExpenses;
 
-  // Live Calculations
+  // Live Calculations (All remain intact)
   const todaysSales = sales
     .filter((s) => todayStr && new Date(s.createdAt).toDateString() === todayStr)
     .reduce((sum, s) => sum + s.grandTotal, 0);
@@ -183,7 +193,7 @@ export default function DashboardPage() {
         month: "long",
         year: "numeric",
       })
-    : "This Month";
+    : "December 2026";
 
   return (
     <AppLayout userRole="OWNER">
@@ -191,7 +201,7 @@ export default function DashboardPage() {
         {/* Header */}
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-slate-900">Store Dashboard</h1>
-          <p className="text-sm text-slate-500">Welcome back! Here's your live hardware store overview.</p>
+          <p className="text-sm text-slate-500">Welcome back! Here&apos;s your live hardware store overview.</p>
         </div>
 
         {/* Live Stat Cards Grid */}
@@ -199,7 +209,7 @@ export default function DashboardPage() {
           {/* Today's Sales */}
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Today's Sales</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Today&apos;s Sales</span>
               <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl"><DollarSign size={20} /></div>
             </div>
             <p className="text-2xl font-extrabold text-slate-900">
@@ -257,7 +267,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Daily, Weekly & Monthly Profit Record */}
+        {/* Daily, Weekly & Monthly Profit Record (Fresh from Dec 1, 2026) */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
@@ -265,7 +275,7 @@ export default function DashboardPage() {
                 Profit Record (Daily / Weekly / Monthly)
               </h2>
               <p className="text-xs text-slate-500">
-                Estimated profit based on sales minus item cost price and period expenses.
+                Tracked fresh from December 1, 2026 (sales minus item cost price and period expenses).
               </p>
             </div>
             <span className="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">
