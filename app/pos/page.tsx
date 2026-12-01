@@ -172,7 +172,65 @@ export default function POSPage() {
 
   return (
     <AppLayout userRole="OWNER">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-7rem)]">
+      <style>{`
+        @media print {
+          @page {
+            margin: 6mm;
+          }
+          html,
+          body,
+          #__next,
+          main {
+            position: static !important;
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            overflow: visible !important;
+            background: #ffffff !important;
+            color: #000000 !important;
+          }
+          .no-print {
+            display: none !important;
+          }
+          .print-modal-backdrop {
+            position: static !important;
+            inset: auto !important;
+            z-index: auto !important;
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            padding: 0 !important;
+            background: transparent !important;
+            backdrop-filter: none !important;
+          }
+          .print-receipt-card {
+            position: static !important;
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+          }
+          .print-items-list {
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+          }
+        }
+      `}</style>
+
+      <div className="no-print grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-7rem)]">
         
         {/* Left Section: Product Catalog & Search */}
         <div className="lg:col-span-7 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -367,8 +425,8 @@ export default function POSPage() {
 
       {/* Thermal Receipt Print Modal */}
       {showReceiptModal && completedSale && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl text-slate-900">
+        <div className="print-modal-backdrop fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="print-receipt-card bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl text-slate-900 max-h-[90vh] overflow-y-auto">
             <div className="text-center pb-4 border-b border-dashed border-slate-300 space-y-1">
               <h2 className="text-lg font-extrabold uppercase tracking-wide">M Rasool Khan</h2>
               <p className="text-xs text-slate-500">Matta Road Ningolai Swat</p>
@@ -380,14 +438,14 @@ export default function POSPage() {
               )}
             </div>
 
-            <div className="py-3 space-y-2 max-h-48 overflow-y-auto text-xs divide-y divide-slate-100">
+            <div className="print-items-list py-3 space-y-2 max-h-48 overflow-y-auto text-xs divide-y divide-slate-100">
               {completedSale.items.map((item: any) => (
-                <div key={item.id} className="pt-2 flex justify-between">
+                <div key={item.id} className="pt-2 flex justify-between gap-2">
                   <div>
                     <p className="font-semibold">{item.product.name}</p>
                     <p className="text-[10px] text-slate-500">{item.quantity} × {item.unitPrice}</p>
                   </div>
-                  <span className="font-bold">PKR {item.totalPrice.toLocaleString()}</span>
+                  <span className="font-bold shrink-0">PKR {item.totalPrice.toLocaleString()}</span>
                 </div>
               ))}
             </div>
@@ -449,7 +507,7 @@ export default function POSPage() {
             </div>
 
             {/* Action Buttons */}
-            <div className="pt-4 flex flex-col space-y-2">
+            <div className="no-print pt-4 flex flex-col space-y-2">
               <div className="flex space-x-2">
                 <button
                   onClick={() => window.print()}

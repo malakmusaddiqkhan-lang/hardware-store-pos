@@ -210,9 +210,67 @@ export default function CustomersPage() {
 
   return (
     <AppLayout userRole="OWNER">
+      <style>{`
+        @media print {
+          @page {
+            margin: 6mm;
+          }
+          html,
+          body,
+          #__next,
+          main {
+            position: static !important;
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            overflow: visible !important;
+            background: #ffffff !important;
+            color: #000000 !important;
+          }
+          .no-print {
+            display: none !important;
+          }
+          .print-modal-backdrop {
+            position: static !important;
+            inset: auto !important;
+            z-index: auto !important;
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            padding: 0 !important;
+            background: transparent !important;
+            backdrop-filter: none !important;
+          }
+          .print-receipt-card {
+            position: static !important;
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+          }
+          .print-items-list {
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+          }
+        }
+      `}</style>
+
       <div>
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+        <div className="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">
               Customer Khaata (Credit Ledger)
@@ -231,7 +289,7 @@ export default function CustomersPage() {
         </div>
 
         {/* Search Bar */}
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 flex items-center space-x-3">
+        <div className="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 flex items-center space-x-3">
           <Search size={20} className="text-slate-400 shrink-0" />
           <input
             type="text"
@@ -243,7 +301,7 @@ export default function CustomersPage() {
         </div>
 
         {/* Customers Table */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="no-print bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
@@ -265,7 +323,7 @@ export default function CustomersPage() {
                 ) : filteredCustomers.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="text-center py-12 text-slate-400">
-                      No customers found. Click "Add New Customer" to start.
+                      No customers found. Click &quot;Add New Customer&quot; to start.
                     </td>
                   </tr>
                 ) : (
@@ -343,7 +401,7 @@ export default function CustomersPage() {
 
         {/* Loading Overlay while opening ledger */}
         {loadingDetails && (
-          <div className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-xs flex items-center justify-center">
+          <div className="no-print fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-xs flex items-center justify-center">
             <div className="bg-white px-6 py-4 rounded-xl shadow-lg text-sm font-medium text-slate-700">
               Loading customer Khaata history...
             </div>
@@ -351,8 +409,8 @@ export default function CustomersPage() {
         )}
 
         {/* Customer Detailed Khaata & Payment Modal */}
-        {selectedCustomer && (
-          <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        {selectedCustomer && !printingSale && !printingPayment && (
+          <div className="no-print fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
             <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
               {/* Modal Header */}
               <div className="p-6 border-b border-slate-200 flex justify-between items-start bg-slate-50">
@@ -638,8 +696,8 @@ export default function CustomersPage() {
 
         {/* Print Purchase Invoice Bill Modal */}
         {printingSale && selectedCustomer && (
-          <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-slate-900 space-y-4">
+          <div className="print-modal-backdrop fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="print-receipt-card bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-slate-900 space-y-4 max-h-[90vh] overflow-y-auto">
               {/* Store & Bill Header */}
               <div className="text-center pb-3 border-b border-dashed border-slate-300 space-y-1">
                 <h2 className="text-base font-extrabold uppercase tracking-wide">M Rasool Khan</h2>
@@ -657,10 +715,10 @@ export default function CustomersPage() {
               </div>
 
               {/* Itemized Bill Rows */}
-              <div className="py-2 space-y-2 max-h-52 overflow-y-auto text-xs divide-y divide-slate-100">
+              <div className="print-items-list py-2 space-y-2 max-h-52 overflow-y-auto text-xs divide-y divide-slate-100">
                 {printingSale.items && printingSale.items.length > 0 ? (
                   printingSale.items.map((item) => (
-                    <div key={item.id} className="pt-2 flex justify-between items-start">
+                    <div key={item.id} className="pt-2 flex justify-between items-start gap-2">
                       <div>
                         <p className="font-semibold text-slate-800">
                           {item.product?.name || "Hardware Item"}
@@ -669,7 +727,7 @@ export default function CustomersPage() {
                           {item.quantity} {item.product?.unit || "pcs"} × PKR {item.unitPrice.toLocaleString()}
                         </p>
                       </div>
-                      <span className="font-bold text-slate-900">
+                      <span className="font-bold text-slate-900 shrink-0">
                         PKR {item.totalPrice.toLocaleString()}
                       </span>
                     </div>
@@ -714,7 +772,7 @@ export default function CustomersPage() {
               </p>
 
               {/* Print & Close Actions */}
-              <div className="flex flex-col space-y-2 pt-1">
+              <div className="no-print flex flex-col space-y-2 pt-1">
                 <div className="flex space-x-2">
                   <button
                     onClick={() => window.print()}
@@ -782,8 +840,8 @@ export default function CustomersPage() {
 
         {/* Print Payment Receipt (Wasooli Bill) Modal */}
         {printingPayment && selectedCustomer && (
-          <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-slate-900 space-y-4">
+          <div className="print-modal-backdrop fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="print-receipt-card bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-slate-900 space-y-4">
               {/* Thermal Receipt Header */}
               <div className="text-center pb-3 border-b border-dashed border-slate-300 space-y-1">
                 <h2 className="text-base font-extrabold uppercase tracking-wide">M Rasool Khan</h2>
@@ -840,7 +898,7 @@ export default function CustomersPage() {
               </p>
 
               {/* Print Actions */}
-              <div className="flex space-x-2 pt-2">
+              <div className="no-print flex space-x-2 pt-2">
                 <button
                   onClick={() => window.print()}
                   className="flex-1 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition-colors"
@@ -861,7 +919,7 @@ export default function CustomersPage() {
 
         {/* Add Customer Modal */}
         {showAddModal && (
-          <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="no-print fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
             <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
               <div className="flex justify-between items-center pb-4 mb-4 border-b border-slate-100">
                 <h2 className="text-lg font-bold text-slate-900">Add New Customer</h2>
