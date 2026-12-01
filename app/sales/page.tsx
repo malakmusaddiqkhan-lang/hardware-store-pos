@@ -145,16 +145,24 @@ export default function SalesHistoryPage() {
 
   return (
     <AppLayout userRole="OWNER">
-      <style jsx global>{`
+      <style>{`
         @media print {
           @page {
             margin: 8mm;
           }
-          body {
+          html,
+          body,
+          #__next,
+          main {
+            position: static !important;
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            overflow: visible !important;
             background: #ffffff !important;
             color: #000000 !important;
-            overflow: visible !important;
-            height: auto !important;
           }
           .no-print {
             display: none !important;
@@ -162,27 +170,34 @@ export default function SalesHistoryPage() {
           .print-modal-backdrop {
             position: static !important;
             inset: auto !important;
+            z-index: auto !important;
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            padding: 0 !important;
             background: transparent !important;
             backdrop-filter: none !important;
-            padding: 0 !important;
-            display: block !important;
-            overflow: visible !important;
-            height: auto !important;
           }
           .print-receipt-card {
-            max-width: 100% !important;
+            position: static !important;
+            display: block !important;
             width: 100% !important;
-            max-height: none !important;
+            max-width: 100% !important;
             height: auto !important;
+            max-height: none !important;
             overflow: visible !important;
-            box-shadow: none !important;
-            border-radius: 0 !important;
-            padding: 0 !important;
             margin: 0 !important;
+            padding: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
           }
           .print-items-list {
-            max-height: none !important;
+            display: block !important;
+            width: 100% !important;
             height: auto !important;
+            max-height: none !important;
             overflow: visible !important;
           }
         }
