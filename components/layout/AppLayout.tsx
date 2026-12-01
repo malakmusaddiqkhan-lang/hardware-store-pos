@@ -55,9 +55,24 @@ export default function AppLayout({
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col md:flex-row">
+      <style>{`
+        @media print {
+          .app-chrome-no-print {
+            display: none !important;
+          }
+          .app-main-print {
+            padding-bottom: 0 !important;
+            overflow: visible !important;
+          }
+          .app-content-print {
+            padding: 0 !important;
+            max-width: 100% !important;
+          }
+        }
+      `}</style>
       
       {/* DESKTOP SIDEBAR */}
-      <aside className="hidden md:flex flex-col w-64 bg-slate-900 text-slate-100 border-r border-slate-800 shrink-0 justify-between">
+      <aside className="app-chrome-no-print hidden md:flex flex-col w-64 bg-slate-900 text-slate-100 border-r border-slate-800 shrink-0 justify-between">
         <div>
           {/* Brand Header with Son's Photo Monogram */}
           <div className="p-4 border-b border-slate-800 flex items-center space-x-3">
@@ -115,7 +130,7 @@ export default function AppLayout({
       </aside>
 
       {/* MOBILE HEADER */}
-      <header className="md:hidden sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+      <header className="app-chrome-no-print md:hidden sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <img
             src="/logo.jpg"
@@ -137,7 +152,7 @@ export default function AppLayout({
 
       {/* MOBILE SLIDE-OVER DRAWER */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex justify-end">
+        <div className="app-chrome-no-print md:hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex justify-end">
           <div className="w-4/5 max-w-sm bg-slate-900 text-white h-full p-4 flex flex-col justify-between">
             <div>
               <div className="flex justify-between items-center pb-4 mb-4 border-b border-slate-800">
@@ -180,14 +195,14 @@ export default function AppLayout({
       )}
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 flex flex-col min-w-0 pb-16 md:pb-0 overflow-y-auto">
-        <div className="p-4 md:p-6 max-w-7xl mx-auto w-full">
+      <main className="app-main-print flex-1 flex flex-col min-w-0 pb-16 md:pb-0 overflow-y-auto">
+        <div className="app-content-print p-4 md:p-6 max-w-7xl mx-auto w-full">
           {children}
         </div>
       </main>
 
       {/* MOBILE BOTTOM TAB BAR */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-20 bg-slate-900 border-t border-slate-800 flex items-center justify-around px-2 py-1">
+      <nav className="app-chrome-no-print md:hidden fixed bottom-0 left-0 right-0 z-20 bg-slate-900 border-t border-slate-800 flex items-center justify-around px-2 py-1">
         {filteredNav.slice(0, 4).map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;
